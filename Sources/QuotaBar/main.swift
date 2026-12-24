@@ -28,6 +28,7 @@ if CommandLine.arguments.contains("--once") {
                 print("  session : \(Format.windowLine(snapshot.session, mode: mode))")
                 print("  weekly  : \(Format.windowLine(snapshot.weekly, mode: mode))")
                 for extra in snapshot.extras { print("  \(extra.label): \(Format.windowLine(extra.window, mode: mode))") }
+                if let balance = snapshot.creditBalance { print("  credits : \(Format.credits(balance))") }
                 if let tokens = snapshot.tokensToday { print("  today   : \(Format.tokens(tokens)) tokens (\(tokens))") }
                 if let note = snapshot.sourceNote { print("  note    : \(note)") }
             } catch {

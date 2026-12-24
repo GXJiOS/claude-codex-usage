@@ -138,7 +138,7 @@ final class StatusBarController: NSObject, NSMenuDelegate, ObservableObject {
             menu.addItem(headerItem(header, detail: status.snapshot?.accountLabel))
 
             if let snapshot = status.snapshot {
-                let labels = ["00000000", L("Session"), L("Weekly"), L("Today"), L("Resets")]
+                let labels = ["00000000", L("Session"), L("Weekly"), L("Today"), L("Resets"), L("Credits")]
                     + snapshot.extras.map(\.label)
                 let labelWidth = labels.map { text -> CGFloat in
                     let label = NSTextField(labelWithString: text)
@@ -152,6 +152,9 @@ final class StatusBarController: NSObject, NSMenuDelegate, ObservableObject {
                 }
                 if model.settings.showResetCredits, let credits = snapshot.resetCredits {
                     menu.addItem(resetCreditsItem(label: L("Resets"), width: labelWidth, credits: credits))
+                }
+                if let balance = snapshot.creditBalance {
+                    menu.addItem(creditBalanceItem(label: L("Credits"), width: labelWidth, balance: balance))
                 }
                 if model.settings.showTokens, let tokens = snapshot.tokensToday {
                     menu.addItem(tokensItem(kind: kind, label: L("Today"), width: labelWidth, tokens: tokens))
@@ -245,6 +248,14 @@ final class StatusBarController: NSObject, NSMenuDelegate, ObservableObject {
         let trailing = credits.earliestExpiry.map { L("expires %@", Format.shortDate($0)) } ?? ""
         let item = detailRow(label: label, width: width, value: plainValue(String(credits.availableCount), color: .labelColor), trailing: trailing)
         item.title = "\(label) \(credits.availableCount) \(trailing)"
+        return item
+    }
+
+    /// "Credits  4,969"
+    private func creditBalanceItem(label: String, width: CGFloat, balance: CreditBalance) -> NSMenuItem {
+        let text = Format.credits(balance)
+        let item = detailRow(label: label, width: width, value: plainValue(text, color: .labelColor), trailing: "")
+        item.title = "\(label) \(text)"
         return item
     }
 

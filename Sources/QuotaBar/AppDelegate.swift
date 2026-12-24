@@ -73,6 +73,7 @@ enum PreviewData {
             weekly: UsageWindow(usedPercent: 82, resetsAt: now.addingTimeInterval(5 * 86_400)),
             planLabel: "Pro", accountLabel: "preview@example.com",
             resetCredits: ResetCredits(availableCount: 2, earliestExpiry: now.addingTimeInterval(12 * 86_400)),
+            creditBalance: .amount(4_969),
             tokensToday: 864_000, fetchedAt: fallback ? now.addingTimeInterval(-7200) : now,
             sourceNote: fallback ? "Session log from two hours ago. Live request: token expired. Run codex to refresh sign-in." : nil)
         let gemini = UsageSnapshot(

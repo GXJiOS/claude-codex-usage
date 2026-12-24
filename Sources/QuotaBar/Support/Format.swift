@@ -102,6 +102,16 @@ enum Format {
         }
     }
 
+    /// Whole credits, rounded down so the balance is never overstated: "4,969".
+    static func credits(_ balance: CreditBalance) -> String {
+        switch balance {
+        case .amount(let amount):
+            return amount.formatted(.number.precision(.fractionLength(0)).rounded(rule: .down).locale(locale))
+        case .unlimited:
+            return L("Unlimited")
+        }
+    }
+
     /// Minute throughput keeps exact counts beside the compact daily total.
     static func tokenRate(_ tokensPerMinute: Int?) -> String {
         guard let tokensPerMinute else { return "– token/min" }

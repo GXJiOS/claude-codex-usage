@@ -105,6 +105,7 @@ struct CodexProvider: UsageProvider {
             plan: JSON.string(root["plan_type"]),
             accountLabel: JSON.string(root["email"]),
             resetCredits: resetCredits,
+            creditBalance: CreditBalance(root["credits"]),
             tokensToday: Self.tokensToday,
             fetchedAt: Date(),
             sourceNote: nil
@@ -196,7 +197,7 @@ struct RateWindows {
     private static let sessionMaxSeconds: Double = 6 * 3600
 
     func snapshot(plan: String?, accountLabel: String? = nil, resetCredits: ResetCredits? = nil,
-                  tokensToday: Int? = nil, fetchedAt: Date, sourceNote: String?) -> UsageSnapshot {
+                  creditBalance: CreditBalance? = nil, tokensToday: Int? = nil, fetchedAt: Date, sourceNote: String?) -> UsageSnapshot {
         let all = [primary, secondary].compactMap { $0 }
         var session: RawWindow?
         var weekly: RawWindow?
@@ -213,6 +214,7 @@ struct RateWindows {
             planLabel: plan?.capitalized,
             accountLabel: accountLabel,
             resetCredits: resetCredits,
+            creditBalance: creditBalance,
             tokensToday: tokensToday,
             fetchedAt: fetchedAt,
             sourceNote: sourceNote
@@ -225,10 +227,12 @@ enum SessionLogReader {
     struct Logged {
         let windows: RateWindows
         let plan: String?
+        let creditBalance: CreditBalance?
         let recordedAt: Date
 
         func snapshot(tokensToday: Int?, sourceNote: String) -> UsageSnapshot {
-            windows.snapshot(plan: plan, tokensToday: tokensToday, fetchedAt: recordedAt, sourceNote: sourceNote)
+            windows.snapshot(plan: plan, creditBalance: creditBalance, tokensToday: tokensToday,
+                             fetchedAt: recordedAt, sourceNote: sourceNote)
         }
     }
 
@@ -271,7 +275,8 @@ enum SessionLogReader {
             let windows = RateWindows(primary: RawWindow(limits["primary"]), secondary: RawWindow(limits["secondary"]))
             guard windows.primary != nil || windows.secondary != nil else { continue }
             let recordedAt = JSON.date(event["timestamp"]) ?? Date()
-            return Logged(windows: windows, plan: JSON.string(limits["plan_type"]), recordedAt: recordedAt)
+            return Logged(windows: windows, plan: JSON.string(limits["plan_type"]),
+                          creditBalance: CreditBalance(limits["credits"]), recordedAt: recordedAt)
         }
         return nil
     }

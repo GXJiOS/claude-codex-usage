@@ -57,6 +57,24 @@ struct ResetCredits: Sendable {
     let earliestExpiry: Date?
 }
 
+/// Prepaid Codex credits, as the `credits` object of the usage API and of the session log
+/// describes them. Nil for accounts without credits.
+enum CreditBalance: Equatable, Sendable {
+    case amount(Double)
+    case unlimited
+
+    init?(_ value: Any?) {
+        guard let object = value as? [String: Any] else { return nil }
+        if object["unlimited"] as? Bool == true {
+            self = .unlimited
+        } else if object["has_credits"] as? Bool == true, let balance = JSON.double(object["balance"]) {
+            self = .amount(balance)
+        } else {
+            return nil
+        }
+    }
+}
+
 struct UsageSnapshot: Sendable {
     /// Rolling ~5 hour window.
     let session: UsageWindow?
@@ -68,6 +86,7 @@ struct UsageSnapshot: Sendable {
     /// Signed-in account, shown at the right of the provider header.
     let accountLabel: String?
     let resetCredits: ResetCredits?
+    let creditBalance: CreditBalance?
     /// Tokens consumed today according to this Mac's local transcripts.
     let tokensToday: Int?
     let fetchedAt: Date
@@ -75,14 +94,15 @@ struct UsageSnapshot: Sendable {
     let sourceNote: String?
 
     init(session: UsageWindow?, weekly: UsageWindow?, extras: [LabeledWindow] = [], planLabel: String?,
-         accountLabel: String? = nil, resetCredits: ResetCredits? = nil, tokensToday: Int? = nil,
-         fetchedAt: Date, sourceNote: String?) {
+         accountLabel: String? = nil, resetCredits: ResetCredits? = nil, creditBalance: CreditBalance? = nil,
+         tokensToday: Int? = nil, fetchedAt: Date, sourceNote: String?) {
         self.session = session
         self.weekly = weekly
         self.extras = extras
         self.planLabel = planLabel
         self.accountLabel = accountLabel
         self.resetCredits = resetCredits
+        self.creditBalance = creditBalance
         self.tokensToday = tokensToday
         self.fetchedAt = fetchedAt
         self.sourceNote = sourceNote
